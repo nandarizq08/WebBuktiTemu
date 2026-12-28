@@ -1,0 +1,2037 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BUKTI TEMU — Momen Kecil, Kenangan Abadi</title>
+  <meta property="og:title" content="BUKTI TEMU — Momen Kecil, Kenangan Abadi" />
+  <meta property="og:description" content="Photobooth event, ritual kartu pos Temu Rasa, dan photobox offline di Olide Coffee Bandung." />
+  <meta property="og:type" content="website" />
+
+  <!-- Google Fonts: Editorial Serif & Clean Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#F4EFE6',
+            burgundy: '#842E35',
+            mutedRed: '#B85C52',
+            darkBrown: '#302824',
+            softBeige: '#DED3C3',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- React & Babel for running JSX in a single file -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --cream: #F4EFE6;
+      --burgundy: #842E35;
+      --muted-red: #B85C52;
+      --dark-brown: #302824;
+      --soft-beige: #DED3C3;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--cream);
+      color: var(--dark-brown);
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--cream);
+      color: var(--dark-brown);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle analog film grain overlay */
+    .film-grain {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    /* Vintage Postcard Border */
+    .postcard-border {
+      border: 1px solid var(--soft-beige);
+      box-shadow: inset 0 0 0 6px var(--cream), inset 0 0 0 7px rgba(222, 211, 195, 0.7);
+    }
+
+    /* Stamp edge effect */
+    .stamp-badge {
+      border: 1px dashed rgba(132, 46, 53, 0.5);
+    }
+
+    /* Smooth fade-in animation */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Hide scrollbar on horizontal scrolls */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body>
+  <div class="film-grain"></div>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo } = React;
+
+    /* ==========================================================================
+       CENTRALIZED CONFIGURATION
+       ========================================================================== */
+    const FALLBACK_IMAGE =
+      "data:image/svg+xml;utf8," +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+          <rect width="800" height="600" fill="#F4EFE6"/>
+          <rect x="28" y="28" width="744" height="544" fill="none" stroke="#DED3C3" stroke-width="2"/>
+          <text x="400" y="285" text-anchor="middle" fill="#842E35" font-family="Georgia, serif" font-size="36" letter-spacing="6">BUKTI TEMU</text>
+          <text x="400" y="330" text-anchor="middle" fill="#302824" font-family="sans-serif" font-size="15" opacity="0.7">Pratinjau foto sedang dimuat ulang</text>
+        </svg>`
+      );
+
+    const SITE_CONFIG = {
+      brandName: "BUKTI TEMU",
+      tagline: "Momen Kecil, Kenangan Abadi.",
+      subTagline: "Setiap senyum, setiap tawa, dan setiap cerita kecil pantas untuk selalu dikenang.",
+      philosophy: "Setiap pertemuan punya cerita, dan setiap cerita pantas memiliki sedikit bukti.",
+      whatsappNumber: "62881024607486",
+      whatsappAdmins: [
+        { name: "Nanda", displayNumber: "0881024607486", number: "62881024607486" },
+        { name: "Wagi", displayNumber: "081223557284", number: "6281223557284" },
+      ],
+      instagramHandle: "@buktitemu",
+      instagramUrl: "https://instagram.com/buktitemu",
+      email: "hello@buktitemu.id",
+      location: "Bandung & Sekitarnya (Siap ke luar kota)",
+    };
+
+    const SERVICES_DATA = [
+      {
+        id: "wedding",
+        title: "Pernikahan & Lamaran",
+        subtitle: "Perayaan intim hingga resepsi megah",
+        description: "Berikan buah tangan yang berkesan bagi para tamu di hari bahagiamu. Photobooth kami menyatu apik dengan dekorasi romantis, lengkap dengan desain frame monogram khusus dan sudut buku tamu.",
+        highlights: [
+          "Desain frame editorial khusus senada dengan undangan",
+          "Opsi penataan meja guestbook (buku tamu foto)",
+          "Pencahayaan studio yang hangat dan memukau",
+          "Cetak foto strip instan & galeri digital via Google Drive"
+        ],
+        image: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1000&q=80"
+      },
+      {
+        id: "birthday",
+        title: "Ulang Tahun & Pesta Privat",
+        subtitle: "Momen spesial, makan malam & kumpul seru",
+        description: "Dari makan malam ulang tahun ke-21 hingga perayaan hangat bersama orang terdekat, Bukti Temu mengubah tawa spontan menjadi foto cetak yang siap ditempel di dinding kamar.",
+        highlights: [
+          "Properti foto seru & kreatif sesuai tema acara",
+          "Pose tanpa batas dengan format strip atau kartu pos",
+          "Ukuran booth ringkas, cocok untuk restoran & vila",
+          "Salinan digital resolusi tinggi siap dibagikan"
+        ],
+        image: "https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=1000&q=80"
+      },
+      {
+        id: "corporate",
+        title: "Acara Perusahaan & Brand",
+        subtitle: "Peluncuran produk, pop-up & gathering",
+        description: "Ciptakan kesan mendalam bagi tamu dan pelangganmu. Mereka pulang membawa suvenir berbingkai identitas brand yang benar-benar ingin disimpan dan dibagikan di media sosial.",
+        highlights: [
+          "Template cetak & overlay digital co-branding",
+          "Opsi integrasi backdrop & signage kustom",
+          "Akses file cepat untuk jangkauan organik",
+          "Kru profesional, rapi, dan setup tepat waktu"
+        ],
+        image: "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1000&q=80"
+      },
+      {
+        id: "campus",
+        title: "Kampus & Komunitas",
+        subtitle: "Pameran seni, festival & reuni",
+        description: "Energik, cepat, dan siap menyambut antrean ramai. Baik untuk festival kampus, malam wisuda, maupun bazar kreatif, kami menjaga suasana tetap seru dan mengalir.",
+        highlights: [
+          "Mesin cetak thermal profesional berkecepatan tinggi",
+          "Template kartu pos editorial yang kreatif",
+          "Kru ramah yang siap membantu setiap grup berpose",
+          "Tautan arsip galeri digital lengkap setelah acara"
+        ],
+        image: "https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=1000&q=80"
+      },
+      {
+        id: "special",
+        title: "Momen Spesial Lainnya",
+        subtitle: "Bridal shower, baby shower & pop-up intim",
+        description: "Tak semua pertemuan bermakna butuh aula besar. Untuk acara yang lebih kecil dan hangat, booth kami menghadirkan nuansa studio foto langsung ke lokasimu.",
+        highlights: [
+          "Durasi fleksibel & opsi setup intim",
+          "Pilihan backdrop polos merah atau abu gelap",
+          "Opsi cetak kartu pos & ritual Titip Cerita",
+          "Pendampingan penuh dari tim Bukti Temu"
+        ],
+        image: "https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=1000&q=80"
+      }
+    ];
+
+    const PACKAGES_DATA = [
+      {
+        id: "muara",
+        name: "Paket Muara",
+        tag: "Cafe Pop-up • Birthday • Intimate",
+        description: "Seperti muara yang menjadi tempat bertemunya aliran air, paket ini dirancang untuk merayakan titik temu dalam kebersamaan yang singkat namun bermakna.",
+        bestFor: "Cafe Pop-up, Birthday Party, Intimate Wedding, atau Community Gathering.",
+        price: "Rp 1.399.000 / 3 Jam",
+        priceValue: 1399000,
+        duration: "3 Jam Operasional",
+        crew: "2 Crew Standby",
+        printing: "Unlimited Photo & Print (Double Strip 2x6)",
+        frame: "Custom Branding Frame (1 Design)",
+        props: "Camera & Monitor Review + Continuous Lighting",
+        extras: [
+          "Link Google Drive (High-Res Files)",
+          "Mini Video Dokumentasi",
+          "2 Crew Standby"
+        ],
+        recommended: false
+      },
+      {
+        id: "riwayat",
+        name: "Paket Riwayat",
+        tag: "Pilihan Terbaik • Engagement",
+        description: "Setiap pertemuan punya riwayatnya sendiri. Kami hadir untuk memastikan setiap tawa dan pesan yang tertulis hari ini, menjadi riwayat indah yang bisa kamu baca kembali di masa depan.",
+        bestFor: "Engagement & Perayaan Intim.",
+        price: "Rp 1.799.000 / 4 Jam",
+        priceValue: 1799000,
+        duration: "4 Jam Operasional",
+        crew: "2–3 Crew Standby",
+        printing: "Semua fitur Paket Muara",
+        frame: "Custom Branding Frame (1 Design)",
+        props: "The Ritual: 50 Pcs Kartu Pos \"Temu Rasa\"",
+        extras: [
+          "Semua fitur Paket Muara",
+          "The Ritual \"Titip Cerita\": 50 Pcs Kartu Pos \"Temu Rasa\"",
+          "2–3 Crew Standby",
+          "Link Google Drive (High-Res Files)"
+        ],
+        recommended: true
+      },
+      {
+        id: "abadi",
+        name: "Paket Abadi",
+        tag: "Layanan Lengkap • Grand Wedding",
+        description: "Ada momen yang tak cukup hanya diingat, tapi perlu diabadikan dengan sepenuh hati. Paket ini adalah selebrasi untuk kisah yang abadi, di mana setiap detiknya adalah bukti cinta yang nyata.",
+        bestFor: "Grand Wedding & Corporate Gala.",
+        price: "Rp 2.499.000 / 5 Jam",
+        priceValue: 2499000,
+        duration: "5 Jam Operasional",
+        crew: "3 Crew Standby",
+        printing: "Semua fitur Paket Riwayat",
+        frame: "Konsultasi Design Frame sepuasnya",
+        props: "Exclusive Guest Book + Mini Wood Frame",
+        extras: [
+          "Semua fitur Paket Riwayat",
+          "3 Crew Standby",
+          "Exclusive Guest Book: Album fisik estetik untuk tempel foto & pesan",
+          "Bonus: Mini Wood Frame (Kenang-kenangan untuk klien)",
+          "Konsultasi Design Frame sepuasnya"
+        ],
+        recommended: false
+      }
+    ];
+
+    const PORTFOLIO_DATA = [
+      {
+        id: 1,
+        title: "Pernikahan Rifa & Khaerul",
+        category: "Pernikahan",
+        date: "2026",
+        location: "Bandung",
+        description: "Momen hangat dan penuh kebahagiaan dari perayaan pernikahan Rifa & Khaerul yang diabadikan dalam lembaran foto Bukti Temu.",
+        image: "https://drive.google.com/thumbnail?id=1c1IrCar05THUZyvp-FiqKAo4nlQQ7NrC&sz=w1000"
+      },
+      {
+        id: 2,
+        title: "Pernikahan Henna & Jaya",
+        category: "Pernikahan",
+        date: "2026",
+        location: "Bandung",
+        description: "Senyum, tawa, dan kehangatan bersama keluarga serta sahabat di hari bahagia Henna & Jaya.",
+        image: "https://drive.google.com/thumbnail?id=1gYF-DRcHdk9VEjIpuRbB6rea8DAwkSpy&sz=w1000"
+      },
+      {
+        id: 3,
+        title: "Pernikahan Rizky & Nadya",
+        category: "Pernikahan",
+        date: "2026",
+        location: "Bandung",
+        description: "Cerita indah dan ekspresi paling jujur dari para tamu di perayaan pernikahan Rizky & Nadya.",
+        image: "https://drive.google.com/thumbnail?id=1TonmZlgFlMNZ5l6f-XNCdTQXndfO5aSc&sz=w1000"
+      },
+      {
+        id: 4,
+        title: "Universitas Pasundan – Event Pasta 2026",
+        category: "Kampus & Komunitas",
+        date: "2026",
+        location: "Bandung",
+        description: "Keseruan dan energi mahasiswa di Event Pasta 2026 Universitas Pasundan yang membawa pulang kenangan fisik bersama Bukti Temu.",
+        image: "https://drive.google.com/thumbnail?id=1TXLQk_cvfU-dQZZsl5460l4nfqBW6SSL&sz=w1000"
+      },
+      {
+        id: 5,
+        title: "Komunitas Lirik Sekitar – Festival 2026",
+        category: "Kampus & Komunitas",
+        date: "2026",
+        location: "Bandung",
+        description: "Pertemuan penuh cerita di Lirik Sekitar Festival 2026, mengabadikan kebersamaan para pengunjung festival.",
+        image: "https://drive.google.com/thumbnail?id=1dSReNaj_-71Oqnn5SRspQrSMzP7hEK9X&sz=w1000"
+      },
+      {
+        id: 6,
+        title: "Natal Gereja Pentakosta Antapani 2026",
+        category: "Acara Lainnya",
+        date: "2026",
+        location: "Antapani, Bandung",
+        description: "Sukacita dan kehangatan perayaan Natal Gereja Pentakosta Antapani 2026 yang terekam indah di bilik Bukti Temu.",
+        image: "https://drive.google.com/thumbnail?id=1DmLuhVtNAH2ynAylJPVn5_lc_Zk4CSI_&sz=w1000"
+      },
+      {
+        id: 7,
+        title: "UIN SGD Bandung – ARTSORA2026",
+        category: "Kampus & Komunitas",
+        date: "2026",
+        location: "Bandung",
+        description: "Momen seru dan penuh ekspresi dari para pengunjung di perhelatan ARTSORA2026 UIN Sunan Gunung Djati Bandung.",
+        image: "https://drive.google.com/thumbnail?id=1HjYM0Rg8wVfGlrf7DdqpuCQIzvkxnWYZ&sz=w1000"
+      },
+      {
+        id: 8,
+        title: "Politeknik Bandung – GHKS XI",
+        category: "Kampus & Komunitas",
+        date: "2026",
+        location: "Bandung",
+        description: "Kebersamaan hangat dan tawa spontan dalam acara GHKS XI Politeknik Bandung bersama Bukti Temu.",
+        image: "https://drive.google.com/thumbnail?id=1PeQ62SItiMdWfau9sv0fqSpaHjIT7f34&sz=w1000"
+      },
+      {
+        id: 9,
+        title: "SMPN 9 Kota Bandung – Sal9Fest",
+        category: "Kampus & Komunitas",
+        date: "2026",
+        location: "Bandung",
+        description: "Keceriaan dan energi positif di festival Sal9Fest SMPN 9 Kota Bandung yang tersimpan dalam cetakan foto.",
+        image: "https://drive.google.com/thumbnail?id=1IGEzL4ri68uOIbI99lCVrZpD6ZZ4iCV1&sz=w1000"
+      }
+    ];
+
+    const TESTIMONIALS_DATA = [
+      {
+        id: 1,
+        quote: "Jemaat dan tamu-tamu kami senang sekali bisa membawa pulang kenangan fisik dari perayaan Natal tahun ini. Suasana booth-nya hangat, krunya sangat membantu mengarahkan pose, dan kartu pos 'Temu Rasa'-nya jadi sentuhan yang manis.",
+        name: "Panitia Natal GP Antapani",
+        event: "Perayaan Natal — Antapani, Bandung",
+      },
+      {
+        id: 2,
+        quote: "Antrean ramai banget tapi kru tetap sigap, ramah, dan hasil cetaknya tajam. File di Google Drive juga cepat banget beresnya, besoknya langsung bisa dibagiin ke panitia dan peserta.",
+        name: "Panitia ARTSORA",
+        event: "Acara Kampus — UIN SGD Bandung",
+      },
+      {
+        id: 3,
+        quote: "Suka banget karena pencahayaannya lembut di kulit dan desain frame-nya langsung nyatu sama tema acara kami. Rasanya personal banget, bukan sekadar photobooth biasa.",
+        name: "Nadya & Rizky",
+        event: "Resepsi Pernikahan — Bandung",
+      }
+    ];
+
+    const FAQ_DATA = [
+      {
+        q: "Apakah Bukti Temu sudah menyediakan backdrop?",
+        a: "Ya, kami menyediakan backdrop polos dengan pilihan warna merah atau abu gelap yang bisa di-request sesuai kebutuhan. Khusus untuk acara pernikahan (wedding), backdrop umumnya atau diharapkan disiapkan oleh tim dekorasi agar menyatu sempurna dengan konsep pelaminan."
+      },
+      {
+        q: "Apakah bisa melayani acara di luar Kota Bandung?",
+        a: "Tentu bisa! Untuk lokasi di luar Kota Bandung akan ada biaya tambahan (add-on) transportasi yang besarannya bisa didiskusikan langsung bersama admin kami melalui WhatsApp."
+      },
+      {
+        q: "Bagaimana proses pembuatan custom desain frame?",
+        a: "Pratinjau custom frame akan kami kirimkan menjelang hari H. Sebelumnya, kamu bebas mengirimkan referensi gaya, palet warna, font, maupun elemen visual yang diinginkan agar desainnya sesuai dengan tema acaramu."
+      },
+      {
+        q: "Kapan file digital (soft file) foto bisa didapatkan?",
+        a: "File digital dapat diakses secara real-time selama acara berlangsung melalui link Google Drive, atau paling lambat H+1 setelah acara apabila koneksi internet di lokasi kurang memadai."
+      },
+      {
+        q: "Kapan tim Bukti Temu akan tiba di lokasi acara?",
+        a: "Tim kami akan tiba 1 jam sebelum acara dimulai atau 30 menit sebelum jadwal operasional yang telah disepakati untuk proses instalasi, pengecekan pencahayaan, dan uji cetak."
+      },
+      {
+        q: "Apakah bisa menambah durasi jam operasional?",
+        a: "Bisa! Kamu dapat menambahkan durasi operasional dengan biaya add-on sebesar Rp 499.000 per jam, baik saat pemesanan di awal maupun konfirmasi langsung ke admin."
+      }
+    ];
+
+    const EXTRA_HOUR_PRICE = 499000;
+    const VALID_PAGES = ["home", "services", "packages", "portfolio", "photobox", "about", "booking"];
+
+    const PHOTOBOX_DATA = {
+      cafeName: "Olide Coffee Bandung",
+      mapsUrl: "https://maps.app.goo.gl/Ku4tUZgyXx46Hg4j7",
+      hours: "09.00 – 22.00 WIB",
+      price: "Rp 35.000",
+      priceDetail: "Per sesi — mendapatkan 1 lembar ukuran 4R yang bisa dibagi menjadi 2 strip.",
+      paperType: "Kertas bahan canvas (bertekstur premium & tahan lama)",
+      boothImage: "https://drive.google.com/thumbnail?id=1btTeZGPiDdxiXG-AvzxghwwxSJpNBz-D&sz=w1200",
+      boothNote: "*Gambar di atas merupakan desain 3D sebagai gambaran konsep bilik, bukan foto kondisi nyata di lokasi.",
+      reels: [
+        {
+          id: "reel-1",
+          title: "Instagram Reels Bukti Temu Photobox 1",
+          url: "https://www.instagram.com/reel/DhPNBv-Pi0D/",
+          embedUrl: "https://www.instagram.com/reel/DhPNBv-Pi0D/embed",
+        },
+        {
+          id: "reel-2",
+          title: "Instagram Reels Bukti Temu Photobox 2",
+          url: "https://www.instagram.com/reel/DhIACkKRU29/",
+          embedUrl: "https://www.instagram.com/reel/DhIACkKRU29/embed",
+        },
+      ],
+    };
+
+    /* ==========================================================================
+       UTILITY FUNCTIONS
+       ========================================================================== */
+    function formatRupiah(amount) {
+      return "Rp " + Number(amount || 0).toLocaleString("id-ID");
+    }
+
+    function normalizeWhatsAppNumber(raw) {
+      const digits = String(raw || "").replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.startsWith("0")) return "62" + digits.slice(1);
+      if (digits.startsWith("62")) return digits;
+      return "62" + digits;
+    }
+
+    function handleImageError(e) {
+      const img = e.currentTarget;
+      if (img.dataset.fallbackApplied) return;
+      img.dataset.fallbackApplied = "1";
+      img.src = FALLBACK_IMAGE;
+    }
+
+    function buildWhatsAppMessageText(formData) {
+      const timeRange = [formData.startTime, formData.endTime].filter(Boolean).join(" - ") || "-";
+      const normalizedWa = normalizeWhatsAppNumber(formData.whatsappNumber);
+      const selectedPkgObj = PACKAGES_DATA.find((p) => p.name === formData.selectedPackage);
+      const extraHours = Number(formData.extraHours || 0);
+      const extraHoursCost = extraHours * EXTRA_HOUR_PRICE;
+      const estimatedTotal = (selectedPkgObj ? selectedPkgObj.priceValue : 0) + extraHoursCost;
+      const pkgDisplay = selectedPkgObj
+        ? `${selectedPkgObj.name} (${selectedPkgObj.price})`
+        : formData.selectedPackage || "-";
+
+      return [
+        "Halo Bukti Temu! Saya ingin menanyakan ketersediaan dan memesan layanan photobooth.",
+        "",
+        "INFORMASI ACARA:",
+        `Jenis Acara: ${formData.eventType || "-"}`,
+        `Nama Acara: ${formData.eventName || "-"}`,
+        `Tanggal Acara: ${formData.eventDate || "-"}`,
+        `Waktu Acara: ${timeRange}`,
+        `Nama Venue: ${formData.venueName || "-"}`,
+        `Alamat Acara: ${formData.eventAddress || "-"}`,
+        `Perkiraan Tamu: ${formData.estimatedGuests || "-"}`,
+        "",
+        "LAYANAN:",
+        `Paket Pilihan: ${pkgDisplay}`,
+        extraHours > 0 ? `Add-on Tambah Jam: +${extraHours} Jam (${formatRupiah(extraHoursCost)})` : null,
+        selectedPkgObj ? `Estimasi Total: ${formatRupiah(estimatedTotal)}` : null,
+        formData.serviceCategory ? `Kategori Layanan: ${formData.serviceCategory}` : null,
+        formData.additionalServices ? `Permintaan Tambahan: ${formData.additionalServices}` : null,
+        "",
+        "DATA PEMESAN:",
+        `Nama Lengkap: ${formData.fullName || "-"}`,
+        `WhatsApp: ${normalizedWa || formData.whatsappNumber || "-"}`,
+        `Email: ${formData.email || "-"}`,
+        formData.organization ? `Instansi/Perusahaan: ${formData.organization}` : null,
+        "",
+        "CATATAN TAMBAHAN:",
+        `Request Frame: ${formData.customFrame || "-"}`,
+        `Catatan: ${formData.notes || "-"}`,
+        "",
+        "Apakah tanggal tersebut masih tersedia?",
+        "Terima kasih!"
+      ].filter((line) => line !== null).join("\n");
+    }
+
+    function buildWhatsAppBookingUrl(formData, targetNumber = SITE_CONFIG.whatsappNumber) {
+      const encoded = encodeURIComponent(buildWhatsAppMessageText(formData));
+      return `https://wa.me/${targetNumber}?text=${encoded}`;
+    }
+
+    /* ==========================================================================
+       ICON COMPONENT (Wrapper for Lucide)
+       ========================================================================== */
+    function Icon({ name, className = "w-4 h-4", strokeWidth = 1.5 }) {
+      useEffect(() => {
+        if (window.lucide) window.lucide.createIcons();
+      });
+      return <i data-lucide={name} className={className} data-lucide-stroke-width={strokeWidth}></i>;
+    }
+
+    /* ==========================================================================
+       NAVIGATION BAR
+       ========================================================================== */
+    function Navbar({ currentPage, navigate }) {
+      const [mobileOpen, setMobileOpen] = useState(false);
+      const [scrolled, setScrolled] = useState(false);
+
+      useEffect(() => {
+        const onScroll = () => setScrolled(window.scrollY > 20);
+        window.addEventListener("scroll", onScroll);
+        return () => window.removeEventListener("scroll", onScroll);
+      }, []);
+
+      const links = [
+        { id: "home", label: "Beranda" },
+        { id: "services", label: "Layanan" },
+        { id: "packages", label: "Paket" },
+        { id: "photobox", label: "Photobox" },
+        { id: "portfolio", label: "Portofolio" },
+        { id: "about", label: "Tentang Kami" },
+      ];
+
+      const handleNav = (id) => {
+        navigate(id);
+        setMobileOpen(false);
+      };
+
+      return (
+        <header className={`sticky top-0 z-50 transition-all duration-300 ${scrolled ? "bg-cream/95 backdrop-blur-md border-b border-softBeige py-3" : "bg-cream py-5 border-b border-softBeige/60"}`}>
+          <div className="max-w-7xl mx-auto px-6 md:px-10 flex items-center justify-between">
+            <button onClick={() => handleNav("home")} className="text-left group">
+              <div className="font-serif text-2xl md:text-3xl tracking-widest font-semibold text-burgundy leading-none">
+                BUKTI TEMU
+              </div>
+              <div className="text-[10px] tracking-[0.25em] uppercase text-darkBrown/70 mt-1">
+                Photobooth &amp; Kartu Pos
+              </div>
+            </button>
+
+            <nav className="hidden lg:flex items-center gap-8">
+              {links.map((link) => (
+                <button
+                  key={link.id}
+                  onClick={() => handleNav(link.id)}
+                  className={`text-sm tracking-wide transition-colors relative py-1 ${
+                    currentPage === link.id
+                      ? "text-burgundy font-medium"
+                      : "text-darkBrown/80 hover:text-burgundy"
+                  }`}
+                >
+                  {link.label}
+                  {currentPage === link.id && (
+                    <span className="absolute bottom-0 left-0 w-full h-[1px] bg-burgundy"></span>
+                  )}
+                </button>
+              ))}
+              <button
+                onClick={() => handleNav("booking")}
+                className="ml-2 px-6 py-2.5 bg-burgundy text-cream text-xs uppercase tracking-[0.2em] hover:bg-darkBrown transition-colors duration-300"
+              >
+                Pesan Sekarang
+              </button>
+            </nav>
+
+            <button
+              onClick={() => setMobileOpen(!mobileOpen)}
+              className="lg:hidden p-2 text-darkBrown hover:text-burgundy"
+              aria-label="Toggle Menu"
+            >
+              <Icon name={mobileOpen ? "x" : "menu"} className="w-6 h-6" />
+            </button>
+          </div>
+
+          {mobileOpen && (
+            <div className="lg:hidden bg-cream border-b border-softBeige px-6 pt-4 pb-8 animate-fade-up">
+              <div className="flex flex-col space-y-4">
+                {links.map((link) => (
+                  <button
+                    key={link.id}
+                    onClick={() => handleNav(link.id)}
+                    className={`text-left font-serif text-2xl py-1 border-b border-softBeige/50 ${
+                      currentPage === link.id ? "text-burgundy italic" : "text-darkBrown"
+                    }`}
+                  >
+                    {link.label}
+                  </button>
+                ))}
+                <button
+                  onClick={() => handleNav("booking")}
+                  className="mt-4 w-full py-3.5 bg-burgundy text-cream text-xs uppercase tracking-[0.2em] text-center"
+                >
+                  Pesan Momenmu
+                </button>
+              </div>
+            </div>
+          )}
+        </header>
+      );
+    }
+
+    /* ==========================================================================
+       FOOTER & FLOATING WHATSAPP
+       ========================================================================== */
+    function Footer({ navigate }) {
+      const quickWaMessage = encodeURIComponent("Halo Bukti Temu! Saya ingin bertanya tentang layanan photobooth.");
+      return (
+        <footer className="bg-darkBrown text-cream pt-16 pb-10 px-6 md:px-10 mt-20">
+          <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-12 pb-12 border-b border-cream/15">
+            <div className="md:col-span-5">
+              <div className="font-serif text-3xl tracking-widest text-cream">BUKTI TEMU</div>
+              <p className="font-serif italic text-xl text-softBeige mt-2">
+                "{SITE_CONFIG.tagline}"
+              </p>
+              <p className="text-sm text-cream/70 mt-4 leading-relaxed max-w-sm">
+                Brand pengalaman photobooth yang mendedikasikan diri untuk mengubah senyum, tawa, dan pertemuan singkat menjadi foto cetak serta kartu pos yang penuh makna.
+              </p>
+            </div>
+
+            <div className="md:col-span-3">
+              <h4 className="text-xs uppercase tracking-[0.2em] text-softBeige mb-4">Navigasi</h4>
+              <ul className="space-y-2.5 text-sm text-cream/80">
+                {[
+                  { id: "home", label: "Beranda" },
+                  { id: "services", label: "Layanan" },
+                  { id: "packages", label: "Paket" },
+                  { id: "photobox", label: "Photobox" },
+                  { id: "portfolio", label: "Portofolio" },
+                  { id: "about", label: "Tentang Kami" },
+                  { id: "booking", label: "Pesan Sekarang" },
+                ].map((item) => (
+                  <li key={item.id}>
+                    <button onClick={() => navigate(item.id)} className="hover:text-white transition-colors">
+                      {item.label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="md:col-span-4">
+              <h4 className="text-xs uppercase tracking-[0.2em] text-softBeige mb-4">Hubungi Kami</h4>
+              <div className="space-y-3 text-sm text-cream/80">
+                {SITE_CONFIG.whatsappAdmins.map((admin) => (
+                  <a
+                    key={admin.number}
+                    href={`https://wa.me/${admin.number}?text=${quickWaMessage}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-3 hover:text-white transition-colors"
+                  >
+                    <Icon name="message-circle" className="w-4 h-4 text-mutedRed" />
+                    <span>WhatsApp {admin.name} ({admin.displayNumber})</span>
+                  </a>
+                ))}
+                <a href={SITE_CONFIG.instagramUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 hover:text-white transition-colors">
+                  <Icon name="instagram" className="w-4 h-4 text-mutedRed" />
+                  <span>{SITE_CONFIG.instagramHandle}</span>
+                </a>
+                <div className="flex items-center gap-3">
+                  <Icon name="map-pin" className="w-4 h-4 text-mutedRed" />
+                  <span>{SITE_CONFIG.location}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="max-w-7xl mx-auto pt-8 flex flex-col sm:flex-row justify-between items-center text-xs text-cream/50 gap-4">
+            <p>© {new Date().getFullYear()} BUKTI TEMU. Seluruh hak cipta dilindungi.</p>
+            <p className="font-serif italic text-sm text-cream/70">Setiap pertemuan pantas memiliki sedikit bukti.</p>
+          </div>
+        </footer>
+      );
+    }
+
+    function FloatingWhatsApp() {
+      const quickWaMessage = encodeURIComponent("Halo Bukti Temu! Saya ingin bertanya tentang layanan photobooth dan ketersediaan tanggal.");
+      const waUrl = `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${quickWaMessage}`;
+
+      return (
+        <a
+          href={waUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Tanya cepat via WhatsApp"
+          className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 bg-burgundy text-cream px-4 py-3 shadow-lg border border-cream/20 hover:bg-darkBrown transition-all duration-300 rounded-full"
+        >
+          <Icon name="message-circle" className="w-5 h-5" />
+          <span className="text-xs uppercase tracking-[0.15em] hidden sm:inline">Tanya Admin</span>
+        </a>
+      );
+    }
+
+    /* ==========================================================================
+       HALAMAN 1: BERANDA
+       ========================================================================== */
+    function HomePage({ navigate, onSelectPackage }) {
+      return (
+        <div className="animate-fade-up">
+          {/* HERO SECTION */}
+          <section className="max-w-7xl mx-auto px-6 md:px-10 pt-10 md:pt-16 pb-20">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+              <div className="lg:col-span-6 space-y-6">
+                <div className="inline-block stamp-badge px-3 py-1 text-[11px] uppercase tracking-[0.25em] text-burgundy">
+                  Brand Pengalaman Photobooth • Indonesia
+                </div>
+                <h1 className="font-serif text-5xl md:text-6xl lg:text-7xl leading-[1.08] text-darkBrown font-medium">
+                  Momen Kecil, <br />
+                  <span className="italic text-burgundy">Kenangan Abadi.</span>
+                </h1>
+                <p className="text-base md:text-lg text-darkBrown/75 leading-relaxed max-w-lg">
+                  Setiap senyum, setiap tawa, dan setiap cerita kecil pantas mendapat tempat untuk selalu dikenang. Kami mengubah pertemuan singkat menjadi foto cetak dan kartu pos kreatif.
+                </p>
+                <div className="flex flex-col sm:flex-row gap-4 pt-3">
+                  <button
+                    onClick={() => navigate("booking")}
+                    className="px-8 py-4 bg-burgundy text-cream text-xs uppercase tracking-[0.2em] hover:bg-darkBrown transition-colors text-center"
+                  >
+                    Pesan Momenmu
+                  </button>
+                  <button
+                    onClick={() => navigate("services")}
+                    className="px-8 py-4 border border-darkBrown text-darkBrown text-xs uppercase tracking-[0.2em] hover:bg-softBeige/40 transition-colors text-center"
+                  >
+                    Jelajahi Layanan Kami
+                  </button>
+                </div>
+              </div>
+
+              {/* Editorial Collage Composition */}
+              <div className="lg:col-span-6 relative">
+                <div className="grid grid-cols-12 gap-4 items-end">
+                  <div className="col-span-7 bg-white p-3 border border-softBeige shadow-sm -rotate-1 hover:rotate-0 transition-transform duration-500">
+                    <img
+                      src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80"
+                      onError={handleImageError}
+                      alt="Bukti Temu wedding photobooth moments"
+                      className="w-full h-72 md:h-96 object-cover"
+                    />
+                    <div className="pt-2.5 flex justify-between items-center text-[10px] tracking-widest uppercase text-darkBrown/60 font-serif italic">
+                      <span>No. 01 — Bukti Pertemuan</span>
+                      <span>2026</span>
+                    </div>
+                  </div>
+                  <div className="col-span-5 space-y-4">
+                    <div className="bg-white p-2.5 border border-softBeige rotate-2 hover:rotate-0 transition-transform duration-500">
+                      <img
+                        src="https://images.unsplash.com/photo-1527529482837-4698179dc6ce?auto=format&fit=crop&w=600&q=80"
+                        onError={handleImageError}
+                        alt="Tawa ulang tahun spontan"
+                        className="w-full h-40 md:h-48 object-cover"
+                      />
+                    </div>
+                    <div className="bg-burgundy text-cream p-5 text-center border border-darkBrown/10">
+                      <p className="font-serif italic text-lg leading-snug">
+                        "Setiap pertemuan punya cerita, dan setiap cerita pantas memiliki sedikit bukti."
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* FILOSOFI */}
+          <section className="border-y border-softBeige bg-white/50 py-20 px-6">
+            <div className="max-w-3xl mx-auto text-center space-y-5">
+              <span className="text-xs uppercase tracking-[0.25em] text-mutedRed">Filosofi Kami</span>
+              <h2 className="font-serif text-3xl md:text-5xl text-darkBrown leading-tight">
+                Lebih dari sekadar sewa photobooth—<br className="hidden md:block" />
+                <span className="italic text-burgundy">ini adalah ruang kenangan.</span>
+              </h2>
+              <p className="text-darkBrown/75 leading-relaxed text-base md:text-lg">
+                Di tengah ribuan foto yang hanya tersimpan di dalam ponsel, Bukti Temu menghadirkan kembali kehangatan memegang foto cetak di tanganmu. Sebuah suvenir kecil tentang siapa yang kamu temui, seberapa lepas tawamu, dan betapa indahnya momen itu.
+              </p>
+            </div>
+          </section>
+
+          {/* LAYANAN UNGGULAN */}
+          <section className="max-w-7xl mx-auto px-6 md:px-10 py-20">
+            <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+              <div>
+                <span className="text-xs uppercase tracking-[0.25em] text-mutedRed">Layanan Kami</span>
+                <h2 className="font-serif text-4xl md:text-5xl text-darkBrown mt-2">Dirancang untuk Setiap Pertemuan</h2>
+              </div>
+              <button onClick={() => navigate("services")} className="text-xs uppercase tracking-[0.2em] text-burgundy border-b border-burgundy pb-1 self-start hover:text-darkBrown hover:border-darkBrown transition-colors">
+                Lihat Semua Layanan →
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              {SERVICES_DATA.slice(0, 3).map((service) => (
+                <div key={service.id} className="group cursor-pointer" onClick={() => navigate("services")}>
+                  <div className="bg-white p-2.5 border border-softBeige overflow-hidden">
+                    <img
+                      src={service.image}
+                      onError={handleImageError}
+                      alt={service.title}
+                      className="w-full h-72 object-cover group-hover:scale-105 transition-transform duration-700"
+                    />
+                  </div>
+                  <h3 className="font-serif text-2xl text-darkBrown mt-5 group-hover:text-burgundy transition-colors">
+                    {service.title}
+                  </h3>
+                  <p className="text-sm text-darkBrown/70 mt-2 leading-relaxed">
+                    {service.description}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* PAKET UNGGULAN */}
+          <section className="bg-softBeige/30 border-y border-softBeige py-20 px-6 md:px-10">
+            <div className="max-w-7xl mx-auto">
+              <div className="text-center max-w-2xl mx-auto mb-14">
+                <span className="text-xs uppercase tracking-[0.25em] text-mutedRed">Paket</span>
+                <h2 className="font-serif text-4xl md:text-5xl text-darkBrown mt-2">Pilihan Pengalaman</h2>
+                <p className="text-sm text-darkBrown/70 mt-3">
+                  Pilih paket yang paling sesuai dengan kebutuhan dan skala acaramu.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                {PACKAGES_DATA.map((pkg) => (
+                  <div
+                    key={pkg.id}
+                    className={`bg-cream p-8 border flex flex-col justify-between transition-all duration-300 ${
+                      pkg.recommended ? "border-burgundy ring-1 ring-burgundy/20" : "border-softBeige"
+                    }`}
+                  >
+                    <div>
+                      <div className="flex justify-between items-center mb-4">
+                        <span className="text-[11px] uppercase tracking-[0.2em] text-burgundy font-medium">
+                          {pkg.tag}
+                        </span>
+                      </div>
+                      <h3 className="font-serif text-3xl text-darkBrown">{pkg.name}</h3>
+                      <p className="text-lg font-medium text-burgundy mt-2 pb-5 border-b border-softBeige">
+                        {pkg.price}
+                      </p>
+                      <ul className="space-y-3 text-sm text-darkBrown/80 mt-6 mb-8">
+                        <li className="flex items-start gap-2.5"><Icon name="clock" className="w-4 h-4 text-mutedRed mt-0.5 shrink-0" /> {pkg.duration}</li>
+                        <li className="flex items-start gap-2.5"><Icon name="printer" className="w-4 h-4 text-mutedRed mt-0.5 shrink-0" /> {pkg.printing}</li>
+                        <li className="flex items-start gap-2.5"><Icon name="frame" className="w-4 h-4 text-mutedRed mt-0.5 shrink-0" /> {pkg.frame}</li>
+                        <li className="flex items-start gap-2.5"><Icon name="users" className="w-4 h-4 text-mutedRed mt-0.5 shrink-0" /> {pkg.crew}</li>
+                      </ul>
+                      <div className="pt-4 border-t border-softBeige/80 mb-7">
+                        <div className="text-[11px] uppercase tracking-[0.18em] text-mutedRed mb-2.5">
+                          Layanan &amp; Fasilitas Tambahan
+                        </div>
+                        <ul className="space-y-2 text-xs text-darkBrown/80">
+                          {pkg.extras.map((ext, i) => (
+                            <li key={i} className="flex items-start gap-2">
+                              <Icon name="check" className="w-3.5 h-3.5 text-burgundy shrink-0 mt-0.5" />
+                              <span>{ext}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => onSelectPackage(pkg.name)}
+                      className={`w-full py-3.5 text-xs uppercase tracking-[0.2em] transition-colors ${
+                        pkg.recommended
+                          ? "bg-burgundy text-cream hover:bg-darkBrown"
+                          : "border border-darkBrown text-darkBrown hover:bg-darkBrown hover:text-cream"
+                      }`}
+                    >
+                      Pilih {pkg.name}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* PRATINJAU PORTOFOLIO */}
+          <section className="max-w-7xl mx-auto px-6 md:px-10 py-20">
+            <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+              <div>
+                <span className="text-xs uppercase tracking-[0.25em] text-mutedRed">Arsip Pilihan</span>
+                <h2 className="font-serif text-4xl md:text-5xl text-darkBrown mt-2">Cerita Terbaru</h2>
+              </div>
+              <button onClick={() => navigate("portfolio")} className="text-xs uppercase tracking-[0.2em] text-burgundy border-b border-burgundy pb-1 self-start hover:text-darkBrown transition-colors">
+                Buka Galeri Lengkap →
+              </button>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+              {PORTFOLIO_DATA.slice(0, 4).map((item, idx) => (
+                <div
+                  key={item.id}
+                  onClick={() => navigate("portfolio")}
+                  className={`cursor-pointer group bg-white p-2 border border-softBeige ${idx % 2 === 1 ? "md:translate-y-6" : ""}`}
+                >
+                  <img
+                    src={item.image}
+                    onError={handleImageError}
+                    alt={item.title}
+                    className="w-full h-56 md:h-64 object-cover group-hover:opacity-90 transition-opacity"
+                  />
+                  <div className="pt-2.5 pb-1 px-1">
+                    <div className="font-serif text-lg text-darkBrown leading-tight">{item.title}</div>
+                    <div className="text-[10px] uppercase tracking-widest text-mutedRed mt-0.5">{item.category}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* TESTIMONI KLIEN */}
+          <section className="bg-white/60 border-y border-softBeige py-20 px-6 md:px-10">
+            <div className="max-w-7xl mx-auto">
+              <div className="text-center max-w-2xl mx-auto mb-14">
+                <span className="text-xs uppercase tracking-[0.25em] text-mutedRed">Kata Mereka</span>
+                <h2 className="font-serif text-4xl md:text-5xl text-darkBrown mt-2">
+                  Cerita dari <span className="italic text-burgundy">Setiap Pertemuan</span>
+                </h2>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                {TESTIMONIALS_DATA.map((item) => (
+                  <div key={item.id} className="bg-cream border border-softBeige p-8 flex flex-col justify-between space-y-6">
+                    <p className="font-serif italic text-xl text-darkBrown/90 leading-relaxed">
+                      "{item.quote}"
+                    </p>
+                    <div className="pt-4 border-t border-softBeige/80">
+                      <div className="font-medium text-sm text-darkBrown">{item.name}</div>
+                      <div className="text-[11px] uppercase tracking-[0.15em] text-mutedRed mt-0.5">{item.event}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* CTA AKHIR */}
+          <section className="max-w-5xl mx-auto px-6 py-16">
+            <div className="postcard-border bg-white/70 p-10 md:p-16 text-center space-y-6">
+              <span className="text-xs uppercase tracking-[0.25em] text-burgundy">Kunci Tanggalmu</span>
+              <h2 className="font-serif text-4xl md:text-6xl text-darkBrown leading-tight">
+                Momenmu Pantas Mendapat <br /><span className="italic text-burgundy">Sedikit Bukti.</span>
+              </h2>
+              <p className="text-darkBrown/75 max-w-xl mx-auto text-sm md:text-base">
+                Ceritakan rencana pernikahan, ulang tahun, pop-up, atau acaramu. Mari ciptakan sesuatu yang akan selalu disimpan oleh para tamu.
+              </p>
+              <div className="pt-2">
+                <button
+                  onClick={() => navigate("booking")}
+                  className="px-10 py-4 bg-burgundy text-cream text-xs uppercase tracking-[0.2em] hover:bg-darkBrown transition-colors"
+                >
+                  Mari Buat Jadi Berkesan
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+      );
+    }
+
+    /* ==========================================================================
+       HALAMAN 2: LAYANAN
+       ========================================================================== */
+    function ServicesPage({ onBookService }) {
+      return (
+        <div className="max-w-7xl mx-auto px-6 md:px-10 py-14 md:py-20 animate-fade-up">
+          <div className="max-w-3xl mb-16">
+            <span className="text-xs uppercase tracking-[0.25em] text-mutedRed">Layanan Kami</span>
+            <h1 className="font-serif text-5xl md:text-6xl text-darkBrown mt-3 leading-tight">
+              Pengalaman Photobooth <br /><span className="italic text-burgundy">Sesuai Acaramu.</span>
+            </h1>
+            <p className="text-darkBrown/75 mt-5 text-base md:text-lg leading-relaxed">
+              Baik untuk makan malam intim maupun festival meriah, kami merancang setiap detail setup agar menyatu dengan kehangatan dan identitas visual acaramu.
+            </p>
+          </div>
+
+          <div className="space-y-24">
+            {SERVICES_DATA.map((service, index) => (
+              <div
+                key={service.id}
+                className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center"
+              >
+                <div className={`lg:col-span-6 ${index % 2 === 1 ? "lg:order-2" : ""}`}>
+                  <div className="bg-white p-3 border border-softBeige">
+                    <img
+                      src={service.image}
+                      onError={handleImageError}
+                      alt={service.title}
+                      className="w-full h-80 md:h-[420px] object-cover"
+                    />
+                  </div>
+                </div>
+                <div className={`lg:col-span-6 space-y-5 ${index % 2 === 1 ? "lg:order-1" : ""}`}>
+                  <div className="text-xs uppercase tracking-[0.2em] text-mutedRed font-medium">
+                    0{index + 1} / {service.subtitle}
+                  </div>
+                  <h2 className="font-serif text-4xl md:text-5xl text-darkBrown">{service.title}</h2>
+                  <p className="text-darkBrown/75 leading-relaxed">{service.description}</p>
+                  <ul className="space-y-2.5 pt-2">
+                    {service.highlights.map((item, i) => (
+                      <li key={i} className="flex items-start gap-3 text-sm text-darkBrown/85">
+                        <span className="text-burgundy font-serif text-lg leading-none">•</span>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="pt-4">
+                    <button
+                      onClick={() => onBookService(service.title)}
+                      className="px-8 py-3.5 bg-burgundy text-cream text-xs uppercase tracking-[0.2em] hover:bg-darkBrown transition-colors"
+                    >
+                      Pesan untuk {service.title}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    /* ==========================================================================
+       HALAMAN 3: PAKET & FAQ
+       ========================================================================== */
+    function PackagesPage({ onSelectPackage }) {
+      const [openFaq, setOpenFaq] = useState(0);
+
+      return (
+        <div className="max-w-7xl mx-auto px-6 md:px-10 py-14 md:py-20 animate-fade-up">
+          <div className="max-w-3xl mx-auto text-center mb-16">
+            <span className="text-xs uppercase tracking-[0.25em] text-mutedRed">Paket &amp; Harga</span>
+            <h1 className="font-serif text-5xl md:text-6xl text-darkBrown mt-3">
+              Pilihan Paket <span className="italic text-burgundy">Bukti Temu</span>
+            </h1>
+            <p className="text-darkBrown/75 mt-4 text-sm md:text-base">
+              Pilih pengalaman yang paling sesuai dengan skala dan kehangatan acaramu.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            {PACKAGES_DATA.map((pkg) => (
+              <div
+                key={pkg.id}
+                className={`bg-white border p-8 md:p-10 flex flex-col justify-between ${
+                  pkg.recommended ? "border-burgundy shadow-sm relative" : "border-softBeige"
+                }`}
+              >
+                {pkg.recommended && (
+                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-burgundy text-cream px-4 py-1 text-[10px] uppercase tracking-[0.2em]">
+                    Paling Populer
+                  </div>
+                )}
+
+                <div>
+                  <span className="text-[11px] uppercase tracking-[0.2em] text-mutedRed">{pkg.tag}</span>
+                  <h2 className="font-serif text-3xl text-darkBrown mt-1">{pkg.name}</h2>
+                  <p className="text-darkBrown/70 mt-2 leading-relaxed italic font-serif text-base">
+                    "{pkg.description}"
+                  </p>
+                  <div className="text-xl font-medium text-burgundy mt-3 pb-6 border-b border-softBeige">
+                    {pkg.price}
+                  </div>
+
+                  <div className="space-y-4 mt-6 text-sm">
+                    <div className="flex justify-between border-b border-softBeige/60 pb-2.5">
+                      <span className="text-darkBrown/60">Durasi</span>
+                      <span className="font-medium text-darkBrown text-right">{pkg.duration}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-softBeige/60 pb-2.5">
+                      <span className="text-darkBrown/60">Kru</span>
+                      <span className="font-medium text-darkBrown text-right">{pkg.crew}</span>
+                    </div>
+                    <div>
+                      <span className="text-darkBrown/60 block mb-1">Cetak Foto</span>
+                      <span className="font-medium text-darkBrown">{pkg.printing}</span>
+                    </div>
+                    <div>
+                      <span className="text-darkBrown/60 block mb-1">Desain Frame</span>
+                      <span className="font-medium text-darkBrown">{pkg.frame}</span>
+                    </div>
+                    <div>
+                      <span className="text-darkBrown/60 block mb-1">Properti</span>
+                      <span className="font-medium text-darkBrown">{pkg.props}</span>
+                    </div>
+                    <div className="pt-2">
+                      <span className="text-xs uppercase tracking-[0.15em] text-mutedRed block mb-2.5">Fasilitas Tambahan</span>
+                      <ul className="space-y-2 text-darkBrown/80">
+                        {pkg.extras.map((ext, i) => (
+                          <li key={i} className="flex items-start gap-2">
+                            <Icon name="check" className="w-4 h-4 text-burgundy shrink-0 mt-0.5" />
+                            <span>{ext}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  onClick={() => onSelectPackage(pkg.name)}
+                  className={`mt-10 w-full py-4 text-xs uppercase tracking-[0.2em] transition-colors ${
+                    pkg.recommended
+                      ? "bg-burgundy text-cream hover:bg-darkBrown"
+                      : "bg-cream border border-darkBrown text-darkBrown hover:bg-darkBrown hover:text-cream"
+                  }`}
+                >
+                  Pilih {pkg.name}
+                </button>
+              </div>
+            ))}
+          </div>
+
+          {/* ALUR PERTEMUAN & KETENTUAN */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 mt-20 pt-16 border-t border-softBeige">
+            <div className="bg-white/70 border border-softBeige p-8 md:p-10 space-y-6">
+              <div>
+                <span className="text-xs uppercase tracking-[0.2em] text-mutedRed">Langkah Pemesanan</span>
+                <h3 className="font-serif text-3xl text-darkBrown mt-1">Alur Pertemuan</h3>
+              </div>
+              <ol className="space-y-4 text-sm text-darkBrown/80">
+                <li className="flex gap-4">
+                  <span className="font-serif text-xl text-burgundy italic font-semibold">01.</span>
+                  <div><strong className="text-darkBrown block">Konsultasi</strong>Pilih paket dan tentukan tema desain frame.</div>
+                </li>
+                <li className="flex gap-4">
+                  <span className="font-serif text-xl text-burgundy italic font-semibold">02.</span>
+                  <div><strong className="text-darkBrown block">Reservasi</strong>Amankan tanggalmu dengan pembayaran DP (40%).</div>
+                </li>
+                <li className="flex gap-4">
+                  <span className="font-serif text-xl text-burgundy italic font-semibold">03.</span>
+                  <div><strong className="text-darkBrown block">Persiapan</strong>Tim kami tiba 1 jam sebelum acara atau 30 menit sebelum jadwal operasional.</div>
+                </li>
+                <li className="flex gap-4">
+                  <span className="font-serif text-xl text-burgundy italic font-semibold">04.</span>
+                  <div><strong className="text-darkBrown block">Sajikan Cerita</strong>Nikmati pengalaman foto dan ritual kartu pos "Temu Rasa".</div>
+                </li>
+              </ol>
+            </div>
+
+            <div className="bg-cream border border-softBeige p-8 md:p-10 space-y-6">
+              <div>
+                <span className="text-xs uppercase tracking-[0.2em] text-mutedRed">Informasi Penting</span>
+                <h3 className="font-serif text-3xl text-darkBrown mt-1">Ketentuan &amp; Kenyamanan</h3>
+              </div>
+              <ul className="space-y-4 text-sm text-darkBrown/80">
+                <li className="flex items-start gap-3">
+                  <Icon name="zap" className="w-4 h-4 text-burgundy mt-0.5 shrink-0" />
+                  <div><strong className="text-darkBrown">Kebutuhan daya listrik:</strong> Minimal 200–300 Watt.</div>
+                </li>
+                <li className="flex items-start gap-3">
+                  <Icon name="maximize-2" className="w-4 h-4 text-burgundy mt-0.5 shrink-0" />
+                  <div><strong className="text-darkBrown">Kebutuhan ruang:</strong> Minimal 2 x 2 meter.</div>
+                </li>
+                <li className="flex items-start gap-3">
+                  <Icon name="calendar-check" className="w-4 h-4 text-burgundy mt-0.5 shrink-0" />
+                  <div><strong className="text-darkBrown">Pelunasan:</strong> Dilakukan minimal H-3 sebelum acara dimulai.</div>
+                </li>
+                <li className="flex items-start gap-3">
+                  <Icon name="info" className="w-4 h-4 text-burgundy mt-0.5 shrink-0" />
+                  <div><strong className="text-darkBrown">Pembatalan:</strong> DP tidak dapat dikembalikan.</div>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          {/* FAQ SECTION */}
+          <div className="mt-20 pt-16 border-t border-softBeige max-w-4xl mx-auto">
+            <div className="text-center mb-12">
+              <span className="text-xs uppercase tracking-[0.25em] text-mutedRed">Tanya Jawab</span>
+              <h3 className="font-serif text-4xl text-darkBrown mt-2">
+                Pertanyaan yang <span className="italic text-burgundy">Sering Diajukan</span>
+              </h3>
+            </div>
+            <div className="space-y-3">
+              {FAQ_DATA.map((item, idx) => {
+                const isOpen = openFaq === idx;
+                return (
+                  <div key={idx} className="bg-white border border-softBeige">
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaq(isOpen ? -1 : idx)}
+                      className="w-full px-6 py-5 flex items-center justify-between gap-4 text-left"
+                    >
+                      <span className="font-serif text-xl md:text-2xl text-darkBrown">{item.q}</span>
+                      <Icon
+                        name={isOpen ? "minus" : "plus"}
+                        className="w-4 h-4 text-burgundy shrink-0"
+                      />
+                    </button>
+                    {isOpen && (
+                      <div className="px-6 pb-5 pt-1 text-sm text-darkBrown/80 leading-relaxed border-t border-softBeige/60">
+                        {item.a}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    /* ==========================================================================
+       HALAMAN 4: PORTOFOLIO (Dengan Filter & Lightbox)
+       ========================================================================== */
+    function PortfolioPage() {
+      const categories = useMemo(() => {
+        const available = Array.from(new Set(PORTFOLIO_DATA.map((item) => item.category)));
+        return ["Semua", ...available];
+      }, []);
+      const [activeCategory, setActiveCategory] = useState("Semua");
+      const [selectedItem, setSelectedItem] = useState(null);
+
+      useEffect(() => {
+        const onKeyDown = (e) => {
+          if (e.key === "Escape") setSelectedItem(null);
+        };
+        window.addEventListener("keydown", onKeyDown);
+        return () => window.removeEventListener("keydown", onKeyDown);
+      }, []);
+
+      const filteredItems = useMemo(() => {
+        if (activeCategory === "Semua") return PORTFOLIO_DATA;
+        return PORTFOLIO_DATA.filter((item) => item.category === activeCategory);
+      }, [activeCategory]);
+
+      return (
+        <div className="max-w-7xl mx-auto px-6 md:px-10 py-14 md:py-20 animate-fade-up">
+          <div className="max-w-3xl mb-12">
+            <span className="text-xs uppercase tracking-[0.25em] text-mutedRed">Portofolio</span>
+            <h1 className="font-serif text-5xl md:text-6xl text-darkBrown mt-3">
+              Arsip <span className="italic text-burgundy">Bukti Pertemuan</span>
+            </h1>
+            <p className="text-darkBrown/75 mt-4 text-sm md:text-base">
+              Potret hangat dari pernikahan, acara kampus, komunitas, hingga perayaan lainnya yang pernah kami abadikan.
+            </p>
+            <p className="text-xs text-mutedRed italic mt-2">
+              *Catatan: Galeri ini hanya menampilkan sebagian / rangkuman dari seluruh dokumentasi acara bersama Bukti Temu.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-2.5 mb-12">
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setActiveCategory(cat)}
+                className={`px-4 py-2 text-xs uppercase tracking-[0.15em] border transition-colors ${
+                  activeCategory === cat
+                    ? "bg-burgundy text-cream border-burgundy"
+                    : "bg-cream text-darkBrown/80 border-softBeige hover:border-burgundy"
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            {filteredItems.map((item) => (
+              <div
+                key={item.id}
+                onClick={() => setSelectedItem(item)}
+                className="group cursor-pointer bg-white p-3 border border-softBeige hover:border-burgundy/50 transition-all"
+              >
+                <div className="overflow-hidden">
+                  <img
+                    src={item.image}
+                    onError={handleImageError}
+                    alt={item.title}
+                    className="w-full h-72 object-cover group-hover:scale-105 transition-transform duration-700"
+                  />
+                </div>
+                <div className="pt-4 pb-1 px-1">
+                  <div className="flex justify-between items-center text-[10px] uppercase tracking-widest text-mutedRed">
+                    <span>{item.category}</span>
+                    <span>{item.date}</span>
+                  </div>
+                  <h3 className="font-serif text-2xl text-darkBrown mt-1 group-hover:text-burgundy transition-colors">
+                    {item.title}
+                  </h3>
+                  <p className="text-xs text-darkBrown/70 mt-1.5 line-clamp-2 leading-relaxed">
+                    {item.description}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {selectedItem && (
+            <div
+              className="fixed inset-0 z-[100] bg-darkBrown/85 backdrop-blur-sm flex items-center justify-center p-4"
+              onClick={() => setSelectedItem(null)}
+            >
+              <div
+                className="bg-cream max-w-3xl w-full border border-softBeige p-4 md:p-6 relative animate-fade-up"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <button
+                  onClick={() => setSelectedItem(null)}
+                  className="absolute top-3 right-3 p-2 bg-cream/90 text-darkBrown hover:text-burgundy"
+                  aria-label="Tutup"
+                >
+                  <Icon name="x" className="w-5 h-5" />
+                </button>
+                <img
+                  src={selectedItem.image}
+                  onError={handleImageError}
+                  alt={selectedItem.title}
+                  className="w-full max-h-[60vh] object-cover"
+                />
+                <div className="pt-5 space-y-2">
+                  <div className="text-[11px] uppercase tracking-[0.2em] text-mutedRed">
+                    {selectedItem.category} • {selectedItem.location} • {selectedItem.date}
+                  </div>
+                  <h3 className="font-serif text-3xl text-darkBrown">{selectedItem.title}</h3>
+                  <p className="text-sm text-darkBrown/80 leading-relaxed">{selectedItem.description}</p>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    /* ==========================================================================
+       HALAMAN 5: TENTANG KAMI
+       ========================================================================== */
+    function AboutPage({ navigate }) {
+      const stories = [
+        {
+          num: "01",
+          title: "Sebuah Jeda dalam Perjalanan.",
+          body: "Di dunia yang bergerak serba cepat dan digital, kita seringkali lupa rasanya menyentuh sebuah kenangan. Bukti Temu lahir dari kerinduan akan hangatnya sebuah pertemuan fisik, sebuah jeda untuk merayakan kehadiran seseorang melalui potret dan pesan yang tulus."
+        },
+        {
+          num: "02",
+          title: "Ekspresi Paling Jujur.",
+          body: "Kejujuran sebuah ekspresi tidak selalu membutuhkan dinding pembatas. Di Bukti Temu, kami hadir untuk membebaskan ekspresi kamu, namun tetap terasa personal. Di momen itu, batasan antara model dan fotografer runtuh. Tidak ada instruksi kaku dari orang asing. Kamu memegang kendali penuh atas gayamu, dan emosimu."
+        },
+        {
+          num: "03",
+          title: "Ritual \"Titip Cerita\" & Kartu Pos \"Temu Rasa\".",
+          body: "Melalui ritual 'Titip Cerita', setiap tamu diajak untuk berhenti sejenak dari keriuhan acara. Di hadapan selembar kartu pos eksklusif 'Temu Rasa', mereka menuangkan doa, harapan, dan kenangan melalui tulisan tangan yang tulus. Sebuah bukti nyata bahwa setiap pertemuan, sekecil apa pun, layak untuk dirayakan dan diingat selamanya."
+        },
+        {
+          num: "04",
+          title: "Kualitas di Setiap Detik.",
+          body: "Keajaiban di balik bilik Bukti Temu tidak terjadi begitu saja. Kami memadukan teknologi kamera profesional dengan sistem pencahayaan studio yang dirancang khusus untuk memberikan pendar cahaya yang lembut dan jujur pada setiap wajah. Setiap jepretan kemudian dihidupkan melalui proses cetak berstandar tinggi yang tajam, jernih, dan tahan lama."
+        }
+      ];
+
+      return (
+        <div className="max-w-6xl mx-auto px-6 md:px-10 py-14 md:py-24 animate-fade-up space-y-20">
+          <div className="text-center max-w-3xl mx-auto space-y-5">
+            <span className="text-xs uppercase tracking-[0.25em] text-mutedRed">Cerita Kami</span>
+            <h1 className="font-serif text-5xl md:text-7xl text-darkBrown leading-tight">
+              "Ada beberapa momen yang terlalu indah <br /><span className="italic text-burgundy">untuk dilupakan."</span>
+            </h1>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-10">
+            {stories.map((story) => (
+              <div key={story.num} className="bg-white/75 border border-softBeige p-8 md:p-10 space-y-4">
+                <span className="font-serif italic text-2xl text-burgundy">{story.num}.</span>
+                <h2 className="font-serif text-3xl text-darkBrown">{story.title}</h2>
+                <p className="text-darkBrown/80 leading-relaxed text-sm md:text-base">
+                  {story.body}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <div className="postcard-border bg-white/70 p-10 md:p-14 text-center">
+            <h3 className="font-serif text-3xl md:text-4xl text-darkBrown mb-4">
+              Siap menciptakan kenangan berikutnya?
+            </h3>
+            <button
+              onClick={() => navigate("booking")}
+              className="px-8 py-3.5 bg-burgundy text-cream text-xs uppercase tracking-[0.2em] hover:bg-darkBrown transition-colors"
+            >
+              Pesan Bukti Temu
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    /* ==========================================================================
+       HALAMAN PHOTOBOX OFFLINE (Olide Coffee Bandung)
+       ========================================================================== */
+    function PhotoboxPage() {
+      return (
+        <div className="max-w-7xl mx-auto px-6 md:px-10 py-14 md:py-20 animate-fade-up">
+          <div className="max-w-3xl mb-14">
+            <span className="text-xs uppercase tracking-[0.25em] text-mutedRed">Bilik Offline</span>
+            <h1 className="font-serif text-5xl md:text-6xl text-darkBrown mt-3 leading-tight">
+              Photobox di <span className="italic text-burgundy">{PHOTOBOX_DATA.cafeName}</span>
+            </h1>
+            <p className="text-darkBrown/75 mt-4 text-base md:text-lg leading-relaxed">
+              Tak perlu menunggu acara besar untuk mengabadikan pertemuan. Mampir, ngopi, dan bawa pulang foto cetak bertekstur canvas bersama orang terdekatmu.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+            {/* Gambar Desain Bilik 3D */}
+            <div className="lg:col-span-7 space-y-3">
+              <div className="bg-white p-3 border border-softBeige shadow-sm">
+                <img
+                  src={PHOTOBOX_DATA.boothImage}
+                  onError={handleImageError}
+                  alt="Desain 3D Bilik Photobox Bukti Temu"
+                  className="w-full h-80 md:h-[460px] object-cover"
+                />
+              </div>
+              <p className="text-xs text-mutedRed italic leading-relaxed">
+                {PHOTOBOX_DATA.boothNote}
+              </p>
+            </div>
+
+            {/* Informasi Lokasi, Jam Buka & Harga */}
+            <div className="lg:col-span-5 bg-white border border-softBeige p-8 md:p-10 space-y-6">
+              <div>
+                <span className="text-[11px] uppercase tracking-[0.2em] text-mutedRed">Lokasi &amp; Informasi</span>
+                <h2 className="font-serif text-3xl text-darkBrown mt-1">{PHOTOBOX_DATA.cafeName}</h2>
+              </div>
+
+              <div className="space-y-5 text-sm text-darkBrown/85 border-y border-softBeige/80 py-6">
+                <div className="flex items-start gap-3.5">
+                  <Icon name="clock" className="w-4 h-4 text-burgundy mt-1 shrink-0" />
+                  <div>
+                    <div className="text-[11px] uppercase tracking-[0.15em] text-darkBrown/60">Jam Operasional</div>
+                    <div className="font-medium text-base text-darkBrown mt-0.5">{PHOTOBOX_DATA.hours}</div>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3.5">
+                  <Icon name="ticket" className="w-4 h-4 text-burgundy mt-1 shrink-0" />
+                  <div>
+                    <div className="text-[11px] uppercase tracking-[0.15em] text-darkBrown/60">Harga per Sesi</div>
+                    <div className="font-serif text-2xl font-semibold text-burgundy mt-0.5">{PHOTOBOX_DATA.price}</div>
+                    <div className="text-xs text-darkBrown/75 mt-1 leading-relaxed">{PHOTOBOX_DATA.priceDetail}</div>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3.5">
+                  <Icon name="image" className="w-4 h-4 text-burgundy mt-1 shrink-0" />
+                  <div>
+                    <div className="text-[11px] uppercase tracking-[0.15em] text-darkBrown/60">Jenis Hasil Cetak</div>
+                    <div className="font-medium text-darkBrown mt-0.5">{PHOTOBOX_DATA.paperType}</div>
+                  </div>
+                </div>
+              </div>
+
+              <a
+                href={PHOTOBOX_DATA.mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-4 bg-burgundy text-cream text-xs uppercase tracking-[0.2em] hover:bg-darkBrown transition-colors flex items-center justify-center gap-2"
+              >
+                <Icon name="map-pin" className="w-4 h-4" />
+                Buka di Google Maps
+              </a>
+            </div>
+          </div>
+
+          {/* Embed Instagram Reels */}
+          <div className="mt-20 pt-16 border-t border-softBeige">
+            <div className="text-center max-w-2xl mx-auto mb-10">
+              <span className="text-xs uppercase tracking-[0.25em] text-mutedRed">Intip Suasana</span>
+              <h2 className="font-serif text-3xl md:text-4xl text-darkBrown mt-2">
+                Reels Bilik <span className="italic text-burgundy">Bukti Temu</span>
+              </h2>
+              <p className="text-sm text-darkBrown/75 mt-2">
+                Lihat lebih dekat suasana dan pengalaman seru di bilik offline {PHOTOBOX_DATA.cafeName}.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-3xl mx-auto">
+              {PHOTOBOX_DATA.reels.map((reel) => (
+                <div key={reel.id} className="bg-white p-3 border border-softBeige shadow-sm">
+                  <iframe
+                    src={reel.embedUrl}
+                    title={reel.title}
+                    className="w-full h-[540px] border-0 bg-cream/30"
+                    allowFullScreen
+                    scrolling="no"
+                  ></iframe>
+                  <a
+                    href={reel.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-3 w-full py-3 border border-darkBrown text-darkBrown text-xs uppercase tracking-[0.18em] hover:bg-darkBrown hover:text-cream transition-colors flex items-center justify-center gap-2"
+                  >
+                    <Icon name="instagram" className="w-4 h-4" />
+                    Buka di Instagram
+                  </a>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    /* ==========================================================================
+       HALAMAN 6: FORMULIR PEMESANAN 5 LANGKAH
+       ========================================================================== */
+    function BookingPage({ preselectedPackage = "", preselectedService = "" }) {
+      const [step, setStep] = useState(1);
+      const [error, setError] = useState("");
+      const [submittedUrl, setSubmittedUrl] = useState("");
+      const [copied, setCopied] = useState(false);
+
+      const [formData, setFormData] = useState({
+        eventType: preselectedService || "Pernikahan & Lamaran",
+        eventName: "",
+        eventDate: "",
+        startTime: "",
+        endTime: "",
+        venueName: "",
+        eventAddress: "",
+        estimatedGuests: "",
+        serviceCategory: preselectedService || "Pernikahan & Lamaran",
+        selectedPackage: preselectedPackage || "Paket Riwayat",
+        extraHours: 0,
+        additionalServices: "",
+        fullName: "",
+        whatsappNumber: "",
+        email: "",
+        organization: "",
+        customFrame: "",
+        notes: "",
+        selectedAdmin: SITE_CONFIG.whatsappAdmins[0].number,
+      });
+
+      useEffect(() => {
+        if (preselectedPackage) {
+          setFormData((prev) => ({ ...prev, selectedPackage: preselectedPackage }));
+        }
+      }, [preselectedPackage]);
+
+      useEffect(() => {
+        if (preselectedService) {
+          setFormData((prev) => ({
+            ...prev,
+            eventType: preselectedService,
+            serviceCategory: preselectedService,
+          }));
+        }
+      }, [preselectedService]);
+
+      const selectedPkgObj = useMemo(
+        () => PACKAGES_DATA.find((p) => p.name === formData.selectedPackage),
+        [formData.selectedPackage]
+      );
+
+      const estimatedTotal = useMemo(() => {
+        const base = selectedPkgObj ? selectedPkgObj.priceValue : 0;
+        const extra = Number(formData.extraHours || 0) * EXTRA_HOUR_PRICE;
+        return base + extra;
+      }, [selectedPkgObj, formData.extraHours]);
+
+      const updateField = (field, value) => {
+        setFormData((prev) => ({ ...prev, [field]: value }));
+        if (error) setError("");
+      };
+
+      const steps = [
+        { num: 1, label: "Acara" },
+        { num: 2, label: "Paket" },
+        { num: 3, label: "Pemesan" },
+        { num: 4, label: "Catatan" },
+        { num: 5, label: "Tinjau" },
+      ];
+
+      const validateStep = () => {
+        if (step === 1) {
+          if (!formData.eventName.trim() || !formData.eventDate || !formData.venueName.trim()) {
+            setError("Mohon lengkapi Nama Acara, Tanggal Acara, dan Nama Venue terlebih dahulu.");
+            return false;
+          }
+        }
+        if (step === 3) {
+          const digits = formData.whatsappNumber.replace(/\D/g, "");
+          if (!formData.fullName.trim() || digits.length < 9) {
+            setError("Mohon lengkapi Nama Lengkap dan Nomor WhatsApp yang valid (minimal 9 digit).");
+            return false;
+          }
+        }
+        return true;
+      };
+
+      const nextStep = () => {
+        if (validateStep()) setStep((s) => Math.min(5, s + 1));
+      };
+
+      const prevStep = () => {
+        setError("");
+        setStep((s) => Math.max(1, s - 1));
+      };
+
+      const handleCopySummary = () => {
+        const text = buildWhatsAppMessageText(formData);
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          document.execCommand("copy");
+          setCopied(true);
+          setTimeout(() => setCopied(false), 2500);
+        } catch (err) {
+          setCopied(false);
+        }
+        document.body.removeChild(ta);
+      };
+
+      const handleSubmit = () => {
+        const waUrl = buildWhatsAppBookingUrl(formData, formData.selectedAdmin);
+        setSubmittedUrl(waUrl);
+        window.open(waUrl, "_blank", "noopener,noreferrer");
+      };
+
+      const inputClass = "w-full bg-white border border-softBeige px-4 py-3 text-sm text-darkBrown focus:outline-none focus:border-burgundy transition-colors";
+      const labelClass = "block text-xs uppercase tracking-[0.15em] text-darkBrown/75 mb-2";
+
+      return (
+        <div className="max-w-3xl mx-auto px-6 py-14 md:py-20 animate-fade-up">
+          <div className="text-center mb-10">
+            <span className="text-xs uppercase tracking-[0.25em] text-mutedRed">Formulir Reservasi</span>
+            <h1 className="font-serif text-4xl md:text-5xl text-darkBrown mt-2">
+              Pesan <span className="italic text-burgundy">Bukti Temu</span>
+            </h1>
+            <p className="text-sm text-darkBrown/70 mt-3">
+              Pengiriman formulir ini akan mengarahkanmu ke WhatsApp untuk pengecekan ketersediaan tanggal (bukan konfirmasi otomatis).
+            </p>
+          </div>
+
+          <div className="flex items-center justify-between mb-10 border-b border-softBeige pb-5">
+            {steps.map((s) => (
+              <div key={s.num} className="flex flex-col items-center gap-1.5 flex-1">
+                <div
+                  className={`w-8 h-8 flex items-center justify-center text-xs font-medium border transition-colors ${
+                    step === s.num
+                      ? "bg-burgundy text-cream border-burgundy"
+                      : step > s.num
+                      ? "bg-darkBrown text-cream border-darkBrown"
+                      : "bg-cream text-darkBrown/50 border-softBeige"
+                  }`}
+                >
+                  {s.num}
+                </div>
+                <span className={`text-[10px] uppercase tracking-widest ${step === s.num ? "text-burgundy font-medium" : "text-darkBrown/50"}`}>
+                  {s.label}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          <div className="bg-white border border-softBeige p-6 md:p-10 space-y-6">
+            {error && (
+              <div className="p-3.5 bg-burgundy/10 border border-burgundy/30 text-burgundy text-xs">
+                {error}
+              </div>
+            )}
+
+            {/* STEP 1 */}
+            {step === 1 && (
+              <div className="space-y-5">
+                <h2 className="font-serif text-2xl text-darkBrown">Informasi Acara</h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <div>
+                    <label className={labelClass}>Jenis Acara</label>
+                    <select className={inputClass} value={formData.eventType} onChange={(e) => updateField("eventType", e.target.value)}>
+                      {SERVICES_DATA.map((s) => (
+                        <option key={s.id} value={s.title}>{s.title}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className={labelClass}>Nama Acara *</label>
+                    <input type="text" className={inputClass} placeholder="Misal: Resepsi Raka & Nadia" value={formData.eventName} onChange={(e) => updateField("eventName", e.target.value)} />
+                  </div>
+                  <div>
+                    <label className={labelClass}>Tanggal Acara *</label>
+                    <input type="date" className={inputClass} value={formData.eventDate} onChange={(e) => updateField("eventDate", e.target.value)} />
+                  </div>
+                  <div>
+                    <label className={labelClass}>Perkiraan Jumlah Tamu</label>
+                    <input type="number" className={inputClass} placeholder="Misal: 200" value={formData.estimatedGuests} onChange={(e) => updateField("estimatedGuests", e.target.value)} />
+                  </div>
+                  <div>
+                    <label className={labelClass}>Jam Mulai</label>
+                    <input type="time" className={inputClass} value={formData.startTime} onChange={(e) => updateField("startTime", e.target.value)} />
+                  </div>
+                  <div>
+                    <label className={labelClass}>Jam Selesai</label>
+                    <input type="time" className={inputClass} value={formData.endTime} onChange={(e) => updateField("endTime", e.target.value)} />
+                  </div>
+                </div>
+                <div>
+                  <label className={labelClass}>Nama Venue / Gedung *</label>
+                  <input type="text" className={inputClass} placeholder="Misal: Bale Sari Bandung" value={formData.venueName} onChange={(e) => updateField("venueName", e.target.value)} />
+                </div>
+                <div>
+                  <label className={labelClass}>Alamat Lengkap</label>
+                  <textarea rows="2" className={inputClass} placeholder="Jalan, Kecamatan, Kota..." value={formData.eventAddress} onChange={(e) => updateField("eventAddress", e.target.value)}></textarea>
+                </div>
+              </div>
+            )}
+
+            {/* STEP 2 */}
+            {step === 2 && (
+              <div className="space-y-5">
+                <h2 className="font-serif text-2xl text-darkBrown">Pilih Paket &amp; Layanan</h2>
+                <div className="grid grid-cols-1 gap-4">
+                  {PACKAGES_DATA.map((pkg) => (
+                    <button
+                      key={pkg.id}
+                      type="button"
+                      onClick={() => updateField("selectedPackage", pkg.name)}
+                      className={`text-left p-5 border transition-all ${
+                        formData.selectedPackage === pkg.name
+                          ? "border-burgundy bg-cream/60"
+                          : "border-softBeige hover:border-burgundy/40"
+                      }`}
+                    >
+                      <div className="flex justify-between items-center gap-2">
+                        <span className="font-serif text-2xl text-darkBrown">{pkg.name}</span>
+                        <span className="text-sm font-medium text-burgundy shrink-0">{pkg.price}</span>
+                      </div>
+                      <p className="text-xs text-darkBrown/70 mt-1">{pkg.duration} • {pkg.crew} • {pkg.printing}</p>
+                    </button>
+                  ))}
+                </div>
+
+                {/* Add-on Tambah Jam */}
+                <div className="p-5 bg-cream/60 border border-softBeige flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <div className="font-serif text-xl text-darkBrown">Add-on Tambah Jam Operasional</div>
+                    <div className="text-xs text-darkBrown/70 mt-0.5">+{formatRupiah(EXTRA_HOUR_PRICE)} / jam</div>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => updateField("extraHours", Math.max(0, Number(formData.extraHours || 0) - 1))}
+                      className="w-8 h-8 border border-darkBrown text-darkBrown hover:bg-softBeige/40 flex items-center justify-center"
+                      aria-label="Kurangi jam"
+                    >
+                      -
+                    </button>
+                    <span className="text-sm font-medium min-w-[3.5rem] text-center">
+                      {formData.extraHours} Jam
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => updateField("extraHours", Number(formData.extraHours || 0) + 1)}
+                      className="w-8 h-8 border border-darkBrown text-darkBrown hover:bg-softBeige/40 flex items-center justify-center"
+                      aria-label="Tambah jam"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex justify-between items-center pt-2 text-sm border-t border-softBeige/60">
+                  <span className="text-darkBrown/70">Estimasi Total Sementara</span>
+                  <span className="font-serif text-2xl text-burgundy font-semibold">{formatRupiah(estimatedTotal)}</span>
+                </div>
+
+                <div>
+                  <label className={labelClass}>Permintaan Layanan Tambahan (Opsional)</label>
+                  <input type="text" className={inputClass} placeholder="Misal: Luar kota Bandung, request warna backdrop, guestbook, dll." value={formData.additionalServices} onChange={(e) => updateField("additionalServices", e.target.value)} />
+                </div>
+              </div>
+            )}
+
+            {/* STEP 3 */}
+            {step === 3 && (
+              <div className="space-y-5">
+                <h2 className="font-serif text-2xl text-darkBrown">Data Pemesan</h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <div>
+                    <label className={labelClass}>Nama Lengkap *</label>
+                    <input type="text" className={inputClass} placeholder="Nama lengkapmu" value={formData.fullName} onChange={(e) => updateField("fullName", e.target.value)} />
+                  </div>
+                  <div>
+                    <label className={labelClass}>Nomor WhatsApp *</label>
+                    <input type="tel" className={inputClass} placeholder="0812xxxxxxxx" value={formData.whatsappNumber} onChange={(e) => updateField("whatsappNumber", e.target.value)} />
+                  </div>
+                  <div>
+                    <label className={labelClass}>Email</label>
+                    <input type="email" className={inputClass} placeholder="email@contoh.com" value={formData.email} onChange={(e) => updateField("email", e.target.value)} />
+                  </div>
+                  <div>
+                    <label className={labelClass}>Instansi / Perusahaan (Opsional)</label>
+                    <input type="text" className={inputClass} placeholder="Jika acara korporat/kampus" value={formData.organization} onChange={(e) => updateField("organization", e.target.value)} />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* STEP 4 */}
+            {step === 4 && (
+              <div className="space-y-5">
+                <h2 className="font-serif text-2xl text-darkBrown">Catatan &amp; Request Khusus</h2>
+                <div>
+                  <label className={labelClass}>Preferensi Desain Frame</label>
+                  <input type="text" className={inputClass} placeholder="Misal: Minimalis warna krem & burgundy, font serif" value={formData.customFrame} onChange={(e) => updateField("customFrame", e.target.value)} />
+                </div>
+                <div>
+                  <label className={labelClass}>Catatan Tambahan</label>
+                  <textarea rows="4" className={inputClass} placeholder="Ceritakan konsep acaramu atau hal lain yang perlu tim kami tahu..." value={formData.notes} onChange={(e) => updateField("notes", e.target.value)}></textarea>
+                </div>
+              </div>
+            )}
+
+            {/* STEP 5 */}
+            {step === 5 && (
+              <div className="space-y-6">
+                <div className="flex items-center justify-between gap-4">
+                  <h2 className="font-serif text-2xl text-darkBrown">Tinjau Pemesanan</h2>
+                  <button
+                    type="button"
+                    onClick={handleCopySummary}
+                    className="px-3.5 py-2 border border-softBeige text-[11px] uppercase tracking-[0.15em] text-darkBrown/80 hover:border-burgundy hover:text-burgundy transition-colors flex items-center gap-1.5"
+                  >
+                    <Icon name={copied ? "check" : "copy"} className="w-3.5 h-3.5" />
+                    {copied ? "Tersalin" : "Salin Teks"}
+                  </button>
+                </div>
+                <div className="bg-cream/60 border border-softBeige p-5 space-y-3 text-sm text-darkBrown/85">
+                  <div className="flex justify-between gap-4 border-b border-softBeige/60 pb-2">
+                    <span className="text-darkBrown/60">Acara</span>
+                    <span className="font-medium text-right">{formData.eventName} ({formData.eventType})</span>
+                  </div>
+                  <div className="flex justify-between gap-4 border-b border-softBeige/60 pb-2">
+                    <span className="text-darkBrown/60">Tanggal &amp; Waktu</span>
+                    <span className="font-medium text-right">{formData.eventDate} {formData.startTime && `(${formData.startTime} - ${formData.endTime || "selesai"})`}</span>
+                  </div>
+                  <div className="flex justify-between gap-4 border-b border-softBeige/60 pb-2">
+                    <span className="text-darkBrown/60">Venue</span>
+                    <span className="font-medium text-right">{formData.venueName}</span>
+                  </div>
+                  <div className="flex justify-between gap-4 border-b border-softBeige/60 pb-2">
+                    <span className="text-darkBrown/60">Paket Pilihan</span>
+                    <span className="font-medium text-burgundy text-right">
+                      {formData.selectedPackage} {selectedPkgObj ? `(${selectedPkgObj.price})` : ""}
+                    </span>
+                  </div>
+                  {Number(formData.extraHours) > 0 && (
+                    <div className="flex justify-between gap-4 border-b border-softBeige/60 pb-2">
+                      <span className="text-darkBrown/60">Add-on Tambah Jam</span>
+                      <span className="font-medium text-right">
+                        +{formData.extraHours} Jam ({formatRupiah(Number(formData.extraHours) * EXTRA_HOUR_PRICE)})
+                      </span>
+                    </div>
+                  )}
+                  <div className="flex justify-between gap-4 border-b border-softBeige/60 pb-2">
+                    <span className="text-darkBrown/60">Estimasi Total</span>
+                    <span className="font-semibold text-burgundy text-right">{formatRupiah(estimatedTotal)}</span>
+                  </div>
+                  <div className="flex justify-between gap-4">
+                    <span className="text-darkBrown/60">Pemesan</span>
+                    <span className="font-medium text-right">{formData.fullName} — {normalizeWhatsAppNumber(formData.whatsappNumber)}</span>
+                  </div>
+                </div>
+
+                {/* Pilihan Admin WhatsApp */}
+                <div className="space-y-2.5 pt-2">
+                  <span className={labelClass}>Pilih Admin WhatsApp</span>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {SITE_CONFIG.whatsappAdmins.map((admin) => (
+                      <button
+                        key={admin.number}
+                        type="button"
+                        onClick={() => updateField("selectedAdmin", admin.number)}
+                        className={`p-3.5 border text-left transition-all flex items-center justify-between ${
+                          formData.selectedAdmin === admin.number
+                            ? "border-burgundy bg-cream/60"
+                            : "border-softBeige hover:border-burgundy/40"
+                        }`}
+                      >
+                        <div>
+                          <div className="font-serif text-xl text-darkBrown leading-tight">Admin {admin.name}</div>
+                          <div className="text-xs text-darkBrown/65 mt-0.5">{admin.displayNumber}</div>
+                        </div>
+                        <Icon name="message-circle" className={`w-4 h-4 ${formData.selectedAdmin === admin.number ? "text-burgundy" : "text-darkBrown/40"}`} />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {submittedUrl && (
+                  <div className="p-4 bg-burgundy/5 border border-burgundy/30 text-sm text-darkBrown space-y-2">
+                    <p className="font-medium text-burgundy">Pesan WhatsApp siap dikirim!</p>
+                    <p className="text-xs text-darkBrown/75">
+                      Jika tab WhatsApp tidak terbuka otomatis, klik tombol di bawah ini:
+                    </p>
+                    <a href={submittedUrl} target="_blank" rel="noopener noreferrer" className="inline-block underline text-burgundy text-xs font-medium">
+                      Buka WhatsApp Sekarang →
+                    </a>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Tombol Navigasi Step */}
+            <div className="flex justify-between pt-6 border-t border-softBeige">
+              {step > 1 ? (
+                <button
+                  type="button"
+                  onClick={prevStep}
+                  className="px-6 py-3 border border-darkBrown text-darkBrown text-xs uppercase tracking-[0.2em] hover:bg-softBeige/40 transition-colors"
+                >
+                  Kembali
+                </button>
+              ) : (
+                <div></div>
+              )}
+
+              {step < 5 ? (
+                <button
+                  type="button"
+                  onClick={nextStep}
+                  className="px-8 py-3 bg-burgundy text-cream text-xs uppercase tracking-[0.2em] hover:bg-darkBrown transition-colors"
+                >
+                  Lanjut
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleSubmit}
+                  className="px-8 py-3 bg-burgundy text-cream text-xs uppercase tracking-[0.2em] hover:bg-darkBrown transition-colors flex items-center gap-2"
+                >
+                  <Icon name="message-circle" className="w-4 h-4" />
+                  Kirim ke WhatsApp
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    /* ==========================================================================
+       MAIN APP COMPONENT (With Hash Routing)
+       ========================================================================== */
+    function getPageFromHash() {
+      const hash = window.location.hash.replace("#", "").toLowerCase();
+      return VALID_PAGES.includes(hash) ? hash : "home";
+    }
+
+    function App() {
+      const [currentPage, setCurrentPage] = useState(getPageFromHash);
+      const [preselectedPackage, setPreselectedPackage] = useState("");
+      const [preselectedService, setPreselectedService] = useState("");
+
+      useEffect(() => {
+        const onHashChange = () => setCurrentPage(getPageFromHash());
+        window.addEventListener("hashchange", onHashChange);
+        return () => window.removeEventListener("hashchange", onHashChange);
+      }, []);
+
+      const navigate = (page) => {
+        const target = VALID_PAGES.includes(page) ? page : "home";
+        if (window.location.hash !== `#${target}`) {
+          window.location.hash = target;
+        }
+        setCurrentPage(target);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+
+      const handleSelectPackage = (pkgName) => {
+        setPreselectedPackage(pkgName);
+        navigate("booking");
+      };
+
+      const handleBookService = (serviceTitle) => {
+        setPreselectedService(serviceTitle);
+        navigate("booking");
+      };
+
+      return (
+        <div className="min-h-screen flex flex-col">
+          <Navbar currentPage={currentPage} navigate={navigate} />
+          <main className="flex-grow">
+            {currentPage === "home" && (
+              <HomePage navigate={navigate} onSelectPackage={handleSelectPackage} />
+            )}
+            {currentPage === "services" && (
+              <ServicesPage onBookService={handleBookService} />
+            )}
+            {currentPage === "packages" && (
+              <PackagesPage onSelectPackage={handleSelectPackage} />
+            )}
+            {currentPage === "photobox" && <PhotoboxPage />}
+            {currentPage === "portfolio" && <PortfolioPage />}
+            {currentPage === "about" && <AboutPage navigate={navigate} />}
+            {currentPage === "booking" && (
+              <BookingPage
+                preselectedPackage={preselectedPackage}
+                preselectedService={preselectedService}
+              />
+            )}
+          </main>
+          <Footer navigate={navigate} />
+          <FloatingWhatsApp />
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
